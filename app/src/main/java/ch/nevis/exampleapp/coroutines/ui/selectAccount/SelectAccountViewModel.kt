@@ -1,7 +1,7 @@
 /*
  * Nevis Mobile Authentication SDK Example App
  *
- * Copyright © 2022-2024. Nevis Security AG. All rights reserved.
+ * Copyright © 2022-2026. Nevis Security AG. All rights reserved.
  */
 
 package ch.nevis.exampleapp.coroutines.ui.selectAccount
@@ -86,7 +86,7 @@ class SelectAccountViewModel @Inject constructor(
      */
     private suspend fun changePin(username: String) {
         val response = startChangePinUseCase.execute(username)
-        mutableResponseLiveData.postValue(response)
+        emitResponse(response)
     }
 
     /**
@@ -96,7 +96,7 @@ class SelectAccountViewModel @Inject constructor(
      */
     private suspend fun changePassword(username: String) {
         val response = startChangePasswordUseCase.execute(username)
-        mutableResponseLiveData.postValue(response)
+        emitResponse(response)
     }
 
     /**
@@ -107,7 +107,7 @@ class SelectAccountViewModel @Inject constructor(
      */
     private suspend fun confirm(message: String, account: Account) {
         val response = transactionConfirmationUseCase.execute(account, message)
-        mutableResponseLiveData.postValue(response)
+        emitResponse(response)
     }
 
     /**
@@ -117,7 +117,7 @@ class SelectAccountViewModel @Inject constructor(
      */
     private suspend fun inBandAuthenticate(username: String) {
         val response = inBandAuthenticationUseCase.execute(username)
-        mutableResponseLiveData.postValue(response)
+        emitResponse(response)
     }
 
     /**
@@ -127,7 +127,7 @@ class SelectAccountViewModel @Inject constructor(
      */
     private suspend fun inBandAuthenticationForDeregistration(username: String) {
         val response = inBandAuthenticationForDeregistrationUseCase.execute(username)
-        mutableResponseLiveData.postValue(response)
+        emitResponse(response)
     }
 
     /**
@@ -137,7 +137,7 @@ class SelectAccountViewModel @Inject constructor(
      */
     private suspend fun outOfBandAuthentication(username: String) {
         val response = selectAccountUseCase.execute(username)
-        mutableResponseLiveData.postValue(response)
+        emitResponse(response)
     }
     //endregion
 }

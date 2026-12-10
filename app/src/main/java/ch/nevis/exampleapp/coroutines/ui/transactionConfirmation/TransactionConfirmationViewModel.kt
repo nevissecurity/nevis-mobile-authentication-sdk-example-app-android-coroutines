@@ -1,7 +1,7 @@
 /*
  * Nevis Mobile Authentication SDK Example App
  *
- * Copyright © 2022-2024. Nevis Security AG. All rights reserved.
+ * Copyright © 2022-2026. Nevis Security AG. All rights reserved.
  */
 
 package ch.nevis.exampleapp.coroutines.ui.transactionConfirmation
@@ -36,7 +36,7 @@ class TransactionConfirmationViewModel @Inject constructor(private val selectAcc
 
         viewModelScope.launch(errorHandler) {
             val response = selectAccountUseCase.execute(account.username())
-            mutableResponseLiveData.postValue(response)
+            emitResponse(response)
         }
     }
 
