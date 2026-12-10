@@ -9,6 +9,9 @@ package ch.nevis.exampleapp.coroutines.ui.base
 import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import ch.nevis.exampleapp.coroutines.NavigationGraphDirections
 import ch.nevis.exampleapp.coroutines.common.error.ErrorHandlerChain
@@ -41,6 +44,7 @@ import ch.nevis.exampleapp.coroutines.ui.transactionConfirmation.parameter.Trans
 import ch.nevis.exampleapp.coroutines.ui.verifyUser.model.VerifyUserViewMode
 import ch.nevis.exampleapp.coroutines.ui.verifyUser.parameter.VerifyUserNavigationParameter
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 /**
  * Base, abstract fragment implementation for fragments those process [Response] objects sent by view model
@@ -67,16 +71,16 @@ abstract class ResponseObserverFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Observe the response live data to process the response when the view model posts a new response.
-        viewModel.responseLiveData.observe(viewLifecycleOwner) {
-            processResponse(it)
+        // Collect the responses of the view model while the view is at least STARTED. The collection is
+        // cancelled when the view is stopped and restarted when it is started again; responses emitted in
+        // the meantime are buffered by the view model and processed once the collection restarts.
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.responses.collect {
+                    processResponse(it)
+                }
+            }
         }
-    }
-
-    /** @suppress */
-    override fun onPause() {
-        super.onPause()
-        viewModel.responseLiveData.removeObservers(viewLifecycleOwner)
     }
     //endregion
 

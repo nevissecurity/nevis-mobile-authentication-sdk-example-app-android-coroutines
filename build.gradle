@@ -8,6 +8,7 @@ buildscript {
     ext.navigation_version = "2.10.2"
     ext.dokka_version = "2.3.0"
     ext.coroutines_version = "1.11.0"
+    ext.lifecycle_version = "2.11.1"
     ext.camerax_version = "1.7.0"
     ext.retrofit_version = "3.0.0"
     ext.ktlint_version = "14.2.0"

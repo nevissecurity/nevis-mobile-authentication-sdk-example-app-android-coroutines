@@ -127,7 +127,7 @@ This is the key pattern of the repo. `README.md` § "Wrapping SDK Calls for Kotl
 1. A ViewModel calls a use case from `viewModelScope`, for example `InBandAuthenticationUseCaseImpl.execute(username)`.
 2. The use case creates an operation state (`UserInteractionOperationState`), stores the coroutine's `CancellableContinuation` in it, saves it in `OperationStateRepository`, starts the SDK operation, and suspends.
 3. When the SDK calls an interaction callback (for example `AuthenticatorSelectorImpl.selectAuthenticator`), the callback stores the SDK **handler** in the state and **resumes the continuation** with a `Response` (for example `SelectAuthenticatorResponse`).
-4. The ViewModel posts the `Response` to `responseLiveData`. `ResponseObserverFragment.processResponse` navigates to the matching screen.
+4. The ViewModel emits the `Response` with `emitResponse` to the `responses` Flow (an unbounded `Channel` exposed via `receiveAsFlow()`, so each response is a one-off event, delivered once and buffered while no one collects). `ResponseObserverFragment` collects it with `repeatOnLifecycle(STARTED)`, and `processResponse` navigates to the matching screen.
 5. The user's input goes to the next use case (for example `SelectAuthenticatorUseCaseImpl.execute(aaid)`). It saves a **new** continuation in the state, then calls the stored handler (`handler.aaid(aaid)`), and the cycle repeats.
 6. `OnSuccessImpl` / `OnErrorImpl` resume the last continuation with `CompletedResponse` / `ErrorResponse` and reset the state.
 
@@ -146,7 +146,7 @@ When moving code into your own app:
 |---|---|---|
 | Add the SDK dependency | root `build.gradle`, `app/build.gradle`, `gradle.properties` | Use the `release` flavor for release builds (`releaseImplementation`); see [installation](https://docs.nevis.net/mobilesdk/guide/installation/android-installation). |
 | Configure the backend | `ApplicationModule` (`provide*Configuration`) | [Configuration](https://docs.nevis.net/mobilesdk/guide/configuration) |
-| Wrap the SDK in coroutines | `domain/usecase/`, `domain/interaction/`, `domain/model/state/` | The continuation + handler-in-state pattern is reusable as is. Swap `LiveData` for `Flow` if you prefer. |
+| Wrap the SDK in coroutines | `domain/usecase/`, `domain/interaction/`, `domain/model/state/` | The continuation + handler-in-state pattern is reusable as is. Responses reach the UI as one-off events via `OperationViewModel.responses` (`Channel(UNLIMITED)` + `receiveAsFlow()`), collected in `ResponseObserverFragment` with `repeatOnLifecycle`. |
 | Initialize the SDK once | `InitializeClientUseCaseImpl`, `ClientProviderImpl` | |
 | Register with Authentication Cloud | `AuthCloudApiRegistrationUseCaseImpl`, `AuthCloudRegistrationViewModel` | Your backend gets the enrollment response / `appLinkUri` from Authentication Cloud. |
 | Register with Identity Suite | `InBandRegistrationUseCaseImpl`, `LoginUseCaseImpl`, `LegacyLoginViewModel` | Replace the login call with your own; keep the `AuthorizationProvider` idea. |

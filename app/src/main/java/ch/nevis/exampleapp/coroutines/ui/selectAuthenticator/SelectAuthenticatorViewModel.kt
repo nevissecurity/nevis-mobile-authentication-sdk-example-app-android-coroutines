@@ -1,7 +1,7 @@
 /*
  * Nevis Mobile Authentication SDK Example App
  *
- * Copyright © 2022. Nevis Security AG. All rights reserved.
+ * Copyright © 2022-2026. Nevis Security AG. All rights reserved.
  */
 
 package ch.nevis.exampleapp.coroutines.ui.selectAuthenticator
@@ -32,7 +32,7 @@ class SelectAuthenticatorViewModel @Inject constructor(private val selectAuthent
     fun selectAuthenticator(aaid: String) {
         viewModelScope.launch(errorHandler) {
             val operationResponse = selectAuthenticatorUseCase.execute(aaid)
-            mutableResponseLiveData.postValue(operationResponse)
+            emitResponse(operationResponse)
         }
     }
     //endregion

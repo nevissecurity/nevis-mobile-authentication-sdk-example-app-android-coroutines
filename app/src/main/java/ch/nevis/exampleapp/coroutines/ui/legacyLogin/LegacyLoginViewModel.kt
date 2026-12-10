@@ -1,7 +1,7 @@
 /*
  * Nevis Mobile Authentication SDK Example App
  *
- * Copyright © 2022. Nevis Security AG. All rights reserved.
+ * Copyright © 2022-2026. Nevis Security AG. All rights reserved.
  */
 
 package ch.nevis.exampleapp.coroutines.ui.legacyLogin
@@ -40,7 +40,7 @@ class LegacyLoginViewModel @Inject constructor(
     fun legacyLogin(passwordAuthentication: PasswordAuthentication) {
         viewModelScope.launch(errorHandler) {
             val response = loginUseCase.execute(passwordAuthentication)
-            mutableResponseLiveData.postValue(response)
+            emitResponse(response)
         }
     }
 
@@ -55,7 +55,7 @@ class LegacyLoginViewModel @Inject constructor(
         viewModelScope.launch(errorHandler) {
             val authorizationProvider = CookieAuthorizationProvider.create(cookies)
             val response = inBandRegistrationUseCase.execute(extId, authorizationProvider)
-            mutableResponseLiveData.postValue(response)
+            emitResponse(response)
         }
     }
     //endregion
