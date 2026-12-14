@@ -136,6 +136,7 @@ Other details:
 - **Three state types and repositories**: user interaction operations (registration, authentication, out-of-band, deregistration) share `UserInteractionOperationState`. PIN change and password change each have their own state type. All of them are provided in `ApplicationModule`.
 - **Cancellation**: `CancelOperationUseCaseImpl` cancels whatever handler is pending. It is triggered from `CancellableOperationViewModel` on back press.
 - **Named bindings**: there are two `AuthenticatorSelector` instances (`REGISTRATION_AUTHENTICATOR_SELECTOR` / `AUTHENTICATION_AUTHENTICATOR_SELECTOR`) and two in-band authentication use cases (`IN_BAND_AUTHENTICATION_USE_CASE_DEFAULT` / `IN_BAND_AUTHENTICATION_USE_CASE_FOR_DEREGISTRATION`, where the latter's `AuthorizationProvider` is used to deregister).
+- **The on-screen log is state**, owned by `SdkLoggerImpl` (a singleton). It passes an immutable snapshot of the whole log to its `SdkLogReceiver`s on every new message. `MainActivityViewModel` only republishes that snapshot as a `StateFlow`, and `LogRecyclerViewAdapter` (a `ListAdapter`) diffs it. Don't collect log items in the ViewModel or the adapter.
 - **Initialization**: `InitializeClientUseCaseImpl` guards initialization with a `Semaphore`, so concurrent calls initialize the client only once. It stores the client in `ClientProviderImpl`.
 
 ## Integration Guidance
