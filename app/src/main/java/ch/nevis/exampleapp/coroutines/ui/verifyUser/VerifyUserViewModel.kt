@@ -1,7 +1,7 @@
 /*
  * Nevis Mobile Authentication SDK Example App
  *
- * Copyright © 2022. Nevis Security AG. All rights reserved.
+ * Copyright © 2022-2026. Nevis Security AG. All rights reserved.
  */
 
 package ch.nevis.exampleapp.coroutines.ui.verifyUser
@@ -103,7 +103,7 @@ class VerifyUserViewModel @Inject constructor(
     private fun verifyFingerprint() {
         viewModelScope.launch(errorHandler) {
             val operationResponse = verifyFingerprintUseCase.execute()
-            mutableResponseLiveData.postValue(operationResponse)
+            emitResponse(operationResponse)
         }
     }
 
@@ -113,7 +113,7 @@ class VerifyUserViewModel @Inject constructor(
     private fun verifyBiometric() {
         viewModelScope.launch(errorHandler) {
             val operationResponse = verifyBiometricUseCase.execute(biometricPromptOptions)
-            mutableResponseLiveData.postValue(operationResponse)
+            emitResponse(operationResponse)
         }
     }
 
@@ -123,7 +123,7 @@ class VerifyUserViewModel @Inject constructor(
     private fun verifyDevicePasscode() {
         viewModelScope.launch(errorHandler) {
             val operationResponse = verifyDevicePasscodeUseCase.execute(devicePasscodePromptOptions)
-            mutableResponseLiveData.postValue(operationResponse)
+            emitResponse(operationResponse)
         }
     }
     //endregion

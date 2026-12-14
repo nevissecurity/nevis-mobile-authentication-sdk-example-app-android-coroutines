@@ -21,7 +21,9 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.findNavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -108,6 +110,12 @@ class MainActivity : AppCompatActivity() {
             if (binding.logRecyclerView.isGone) {
                 binding.logRecyclerView.visibility = View.VISIBLE
                 binding.logToggleButton.text = getString(R.string.main_hide_log)
+
+                // The log may have changed while it was hidden, so the latest LogItem is shown when it becomes visible.
+                val itemCount = logRecyclerViewAdapter.itemCount
+                if (itemCount > 0) {
+                    binding.logRecyclerView.scrollToPosition(itemCount - 1)
+                }
             } else {
                 binding.logRecyclerView.visibility = View.GONE
                 binding.logToggleButton.text = getString(R.string.main_show_log)
@@ -119,6 +127,29 @@ class MainActivity : AppCompatActivity() {
         errorHandlerChain.removeAll()
         errorHandlerChain.add(CancelErrorHandlerImpl(navHostFragment.navController))
         errorHandlerChain.add(DefaultErrorHandlerImpl(baseContext, navHostFragment.navController))
+
+        // Initializing the recycler view that shows the SDK event log and its adapter.
+        logRecyclerViewAdapter = LogRecyclerViewAdapter(this)
+        binding.logRecyclerView.adapter = logRecyclerViewAdapter
+        binding.logRecyclerView.layoutManager = LinearLayoutManager(this)
+
+        // Collecting the SDK event log while the activity is at least STARTED. The collector always receives the whole
+        // log, so the messages logged while the activity is stopped are shown as soon as the activity is started again.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.logItems.collect { logItems ->
+                    // Rendering the updated log. The adapter calculates the difference between the previous and the new
+                    // list on a background thread, so scrolling to the latest LogItem has to wait until the new list is
+                    // committed.
+                    logRecyclerViewAdapter.submitList(logItems) {
+                        val itemCount = logRecyclerViewAdapter.itemCount
+                        if (itemCount > 0) {
+                            binding.logRecyclerView.smoothScrollToPosition(itemCount - 1)
+                        }
+                    }
+                }
+            }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -133,20 +164,6 @@ class MainActivity : AppCompatActivity() {
 
         // Processing intent, the application may receive registration or authentication deeplinks here.
         processIntent(intent)
-
-        // Initializing the recycler view that shows the SDK event log and its adapter.
-        logRecyclerViewAdapter = LogRecyclerViewAdapter(this)
-        binding.logRecyclerView.adapter = logRecyclerViewAdapter
-        binding.logRecyclerView.layoutManager = LinearLayoutManager(this)
-
-        // Observing log Flow.
-        lifecycleScope.launch {
-            viewModel.log.collect {
-                // Adding the new LogItem to the recycler view adapter.
-                logRecyclerViewAdapter.addLogItem(it)
-                binding.logRecyclerView.smoothScrollToPosition(logRecyclerViewAdapter.itemCount - 1)
-            }
-        }
     }
     //endregion
 

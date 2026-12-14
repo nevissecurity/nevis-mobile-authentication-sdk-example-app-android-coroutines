@@ -1,22 +1,23 @@
 /*
  * Nevis Mobile Authentication SDK Example App
  *
- * Copyright © 2022-2024. Nevis Security AG. All rights reserved.
+ * Copyright © 2022-2026. Nevis Security AG. All rights reserved.
  */
 
 package ch.nevis.exampleapp.coroutines.ui.base
 
-import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ch.nevis.exampleapp.coroutines.domain.model.response.ErrorResponse
 import ch.nevis.exampleapp.coroutines.domain.model.response.Response
 import ch.nevis.exampleapp.coroutines.domain.usecase.DeregisterUseCase
 import ch.nevis.exampleapp.coroutines.domain.usecase.FinishOperationUseCase
-import ch.nevis.exampleapp.coroutines.ui.util.SingleLiveEvent
 import ch.nevis.mobile.sdk.api.authorization.AuthorizationProvider
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
 /**
@@ -26,16 +27,24 @@ abstract class OperationViewModel : ViewModel() {
 
     //region Properties
     /**
-     * A [LiveData] that can post [Response] objects for fragments those observe it.
-     * The [Response] objects created by business logic.
+     * Internal [Channel] that buffers the [Response] objects created by the business logic until the UI
+     * collects them.
+     *
+     * It is unbounded, so [Channel.trySend] never fails while the channel is open, and no [Response] is lost
+     * while the UI is not collecting (e.g. while the app is in the background).
      */
-    protected val mutableResponseLiveData = SingleLiveEvent<Response>()
+    private val responseChannel = Channel<Response>(Channel.UNLIMITED)
 
     /**
-     * A [LiveData] that can post [Response] objects for fragments those observe it.
-     * The [Response] objects created by business logic.
+     * A [Flow] of [Response] objects created by the business logic, to be collected by the fragment that
+     * belongs to this view model.
+     *
+     * The [Response] objects are one-off events: each of them is delivered to exactly one collector, exactly
+     * once. Responses emitted while there is no collector are buffered and delivered when collection
+     * (re)starts, so the UI should collect this flow in a lifecycle-aware way, e.g. with
+     * [androidx.lifecycle.repeatOnLifecycle], see [ResponseObserverFragment].
      */
-    val responseLiveData: LiveData<Response> = mutableResponseLiveData
+    val responses: Flow<Response> = responseChannel.receiveAsFlow()
 
     /**
      * An instance of a [FinishOperationUseCase] implementation.
@@ -53,7 +62,16 @@ abstract class OperationViewModel : ViewModel() {
      * Common [CoroutineExceptionHandler] error handler implementation that can be used by the subclasses of this abstract view model.
      */
     protected val errorHandler = CoroutineExceptionHandler { _, throwable ->
-        mutableResponseLiveData.postValue(ErrorResponse(throwable))
+        emitResponse(ErrorResponse(throwable))
+    }
+    //endregion
+
+    //region ViewModel
+
+    /** @suppress */
+    override fun onCleared() {
+        super.onCleared()
+        responseChannel.close()
     }
     //endregion
 
@@ -77,8 +95,24 @@ abstract class OperationViewModel : ViewModel() {
     fun deregister(username: String?, authorizationProvider: AuthorizationProvider?) {
         viewModelScope.launch(errorHandler) {
             val response = deregisterUseCase.execute(username, authorizationProvider)
-            mutableResponseLiveData.postValue(response)
+            emitResponse(response)
         }
+    }
+    //endregion
+
+    //region Protected Interface
+
+    /**
+     * Emits a [Response] to the [responses] flow, so that it is delivered to the UI.
+     *
+     * This function does not suspend: it uses [Channel.trySend], so it can also be called from non-suspending
+     * contexts like [errorHandler]. As the underlying channel is unbounded, sending only fails after the view
+     * model has been cleared, in which case there is no UI to deliver the [Response] to anyway.
+     *
+     * @param response The [Response] object to emit.
+     */
+    protected fun emitResponse(response: Response) {
+        responseChannel.trySend(response)
     }
     //endregion
 }

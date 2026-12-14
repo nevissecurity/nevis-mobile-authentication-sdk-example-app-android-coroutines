@@ -71,7 +71,7 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch(errorHandler) {
             val operationResponse =
                 initializeClientUseCase.execute(configurationProvider.configuration)
-            mutableResponseLiveData.postValue(operationResponse)
+            emitResponse(operationResponse)
         }
     }
 
@@ -81,7 +81,7 @@ class HomeViewModel @Inject constructor(
     fun getAccounts() {
         viewModelScope.launch(errorHandler) {
             val response = getAccountsUseCase.execute()
-            mutableResponseLiveData.postValue(response)
+            emitResponse(response)
         }
     }
 
@@ -91,7 +91,7 @@ class HomeViewModel @Inject constructor(
     fun getMetaData() {
         viewModelScope.launch(errorHandler) {
             val response = metaDataUseCase.execute()
-            mutableResponseLiveData.postValue(response)
+            emitResponse(response)
         }
     }
 
@@ -101,7 +101,7 @@ class HomeViewModel @Inject constructor(
     fun getAttestationInformation() {
         viewModelScope.launch(errorHandler) {
             val response = getFidoUafAttestationInformationUseCase.execute()
-            mutableResponseLiveData.postValue(response)
+            emitResponse(response)
         }
     }
 
@@ -121,7 +121,7 @@ class HomeViewModel @Inject constructor(
                     ErrorResponse(BusinessException.accountsNotFound())
                 }
             }
-            mutableResponseLiveData.postValue(response)
+            emitResponse(response)
         }
     }
 
@@ -131,7 +131,7 @@ class HomeViewModel @Inject constructor(
     fun fetchPendingOperations() {
         viewModelScope.launch(errorHandler) {
             val response = fetchPendingOperationsUseCase.execute()
-            mutableResponseLiveData.postValue(response)
+            emitResponse(response)
         }
     }
 
@@ -142,7 +142,7 @@ class HomeViewModel @Inject constructor(
      */
     fun changeCredential(authenticatorType: String) {
         viewModelScope.launch(errorHandler) {
-            var response: Response? = getAuthenticatorsUseCase.execute()
+            var response: Response = getAuthenticatorsUseCase.execute()
 
             if (response is GetAuthenticatorsResponse) {
                 var accounts: Set<Account>? = null
@@ -176,9 +176,9 @@ class HomeViewModel @Inject constructor(
                             else -> ErrorResponse(BusinessException.invalidState())
                         }
                     }
-                }
+                } ?: ErrorResponse(BusinessException.accountsNotFound()) // No authenticator with the given AAID is registered.
             }
-            mutableResponseLiveData.postValue(response)
+            emitResponse(response)
         }
     }
 
@@ -190,7 +190,7 @@ class HomeViewModel @Inject constructor(
             when (configurationProvider.environment) {
                 Environment.AUTHENTICATION_CLOUD -> {
                     val operationResponse = deregisterUseCase.execute()
-                    mutableResponseLiveData.postValue(operationResponse)
+                    emitResponse(operationResponse)
                 }
 
                 Environment.IDENTITY_SUITE -> {
@@ -206,7 +206,7 @@ class HomeViewModel @Inject constructor(
                             ErrorResponse(BusinessException.accountsNotFound())
                         }
                     }
-                    mutableResponseLiveData.postValue(response)
+                    emitResponse(response)
                 }
             }
         }
@@ -228,7 +228,7 @@ class HomeViewModel @Inject constructor(
                     ErrorResponse(BusinessException.accountsNotFound())
                 }
             }
-            mutableResponseLiveData.postValue(response)
+            emitResponse(response)
         }
     }
     //endregion

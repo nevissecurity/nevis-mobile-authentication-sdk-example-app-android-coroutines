@@ -1,7 +1,7 @@
 /*
  * Nevis Mobile Authentication SDK Example App
  *
- * Copyright © 2022. Nevis Security AG. All rights reserved.
+ * Copyright © 2022-2026. Nevis Security AG. All rights reserved.
  */
 
 package ch.nevis.exampleapp.coroutines.ui.authCloudRegistration
@@ -42,7 +42,7 @@ class AuthCloudRegistrationViewModel @Inject constructor(private val authCloudAp
         viewModelScope.launch(errorHandler) {
             val response =
                 authCloudApiRegistrationUseCase.execute(optionalEnrollResponse, optionalAppLinkUri)
-            mutableResponseLiveData.postValue(response)
+            emitResponse(response)
         }
     }
     //endregion

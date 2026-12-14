@@ -1,7 +1,7 @@
 /*
  * Nevis Mobile Authentication SDK Example App
  *
- * Copyright © 2022-2024. Nevis Security AG. All rights reserved.
+ * Copyright © 2022-2026. Nevis Security AG. All rights reserved.
  */
 
 package ch.nevis.exampleapp.coroutines.ui.base
@@ -38,7 +38,7 @@ abstract class CancellableOperationViewModel : OperationViewModel() {
     fun cancelOperation() {
         viewModelScope.launch(errorHandler) {
             val response = cancelOperationUseCase.execute()
-            mutableResponseLiveData.postValue(response)
+            emitResponse(response)
         }
     }
     //endregion

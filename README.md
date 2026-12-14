@@ -219,6 +219,8 @@ The example application wraps the SDK calls in the use-case implementations in t
 
 As an example check the [InBandAuthenticationUseCaseImpl](app/src/main/java/ch/nevis/exampleapp/coroutines/domain/usecase/InBandAuthenticationUseCaseImpl.kt) and the [AuthenticatorSelectorImpl](app/src/main/java/ch/nevis/exampleapp/coroutines/domain/interaction/AuthenticatorSelectorImpl.kt) classes.
 
+The view models call the use cases from `viewModelScope` and pass the returned `Response` objects to the UI as one-off events through a Kotlin `Flow`: [OperationViewModel](app/src/main/java/ch/nevis/exampleapp/coroutines/ui/base/OperationViewModel.kt) sends them to an unbounded `Channel` and exposes it as `responses` (`receiveAsFlow()`), so each `Response` is delivered exactly once, and responses emitted while no one is collecting (e.g. while the app is in the background) are buffered instead of lost. [ResponseObserverFragment](app/src/main/java/ch/nevis/exampleapp/coroutines/ui/base/ResponseObserverFragment.kt) collects this flow with `repeatOnLifecycle(Lifecycle.State.STARTED)` and navigates to the screen of the next operation step.
+
 ### KDoc & Dokka
 
 The source code is documented using [KDoc](https://kotlinlang.org/docs/kotlin-doc.html) syntax. [Dokka](https://kotlinlang.org/docs/dokka-introduction.html) is an API documentation engine for Kotlin.

@@ -1,7 +1,7 @@
 /*
  * Nevis Mobile Authentication SDK Example App
  *
- * Copyright © 2022-2024. Nevis Security AG. All rights reserved.
+ * Copyright © 2022-2026. Nevis Security AG. All rights reserved.
  */
 
 package ch.nevis.exampleapp.coroutines.ui.base
@@ -43,7 +43,7 @@ abstract class OutOfBandOperationViewModel : CancellableOperationViewModel() {
     fun decodeOutOfBandPayload(dispatchTokenResponse: String) {
         viewModelScope.launch(errorHandler) {
             val operationResponse = decodePayloadUseCase.execute(null, dispatchTokenResponse)
-            mutableResponseLiveData.postValue(operationResponse)
+            emitResponse(operationResponse)
         }
     }
 
@@ -55,7 +55,7 @@ abstract class OutOfBandOperationViewModel : CancellableOperationViewModel() {
     fun processOutOfBandPayload(payload: OutOfBandPayload) {
         viewModelScope.launch(errorHandler) {
             val operationResponse = processOutOfBandPayloadUseCase.execute(payload)
-            mutableResponseLiveData.postValue(operationResponse)
+            emitResponse(operationResponse)
         }
     }
     //endregion

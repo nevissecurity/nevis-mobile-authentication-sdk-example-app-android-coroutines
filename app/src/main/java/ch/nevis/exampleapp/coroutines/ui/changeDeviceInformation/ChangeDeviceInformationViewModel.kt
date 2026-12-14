@@ -1,7 +1,7 @@
 /*
  * Nevis Mobile Authentication SDK Example App
  *
- * Copyright © 2022. Nevis Security AG. All rights reserved.
+ * Copyright © 2022-2026. Nevis Security AG. All rights reserved.
  */
 
 package ch.nevis.exampleapp.coroutines.ui.changeDeviceInformation
@@ -34,7 +34,7 @@ class ChangeDeviceInformationViewModel @Inject constructor(
     fun getDeviceInformation() {
         viewModelScope.launch(errorHandler) {
             val response = getDeviceInformationUseCase.execute()
-            mutableResponseLiveData.postValue(response)
+            emitResponse(response)
         }
     }
 
@@ -50,7 +50,7 @@ class ChangeDeviceInformationViewModel @Inject constructor(
 
         viewModelScope.launch(errorHandler) {
             val response = changeDeviceInformationUseCase.execute(name)
-            mutableResponseLiveData.postValue(response)
+            emitResponse(response)
         }
     }
     //endregion

@@ -388,7 +388,7 @@ class CredentialViewModel @Inject constructor(
     private fun changePin(oldPin: CharArray, newPin: CharArray) {
         viewModelScope.launch(errorHandler) {
             val response = changePinUseCase.execute(oldPin, newPin)
-            mutableResponseLiveData.postValue(response)
+            emitResponse(response)
         }
     }
 
@@ -400,7 +400,7 @@ class CredentialViewModel @Inject constructor(
     private fun setPin(pin: CharArray) {
         viewModelScope.launch(errorHandler) {
             val response = setPinUseCase.execute(pin)
-            mutableResponseLiveData.postValue(response)
+            emitResponse(response)
         }
     }
 
@@ -412,7 +412,7 @@ class CredentialViewModel @Inject constructor(
     private fun verifyPin(pin: CharArray) {
         viewModelScope.launch(errorHandler) {
             val response = verifyPinUseCase.execute(pin)
-            mutableResponseLiveData.postValue(response)
+            emitResponse(response)
         }
     }
 
@@ -425,7 +425,7 @@ class CredentialViewModel @Inject constructor(
     private fun changePassword(oldPassword: CharArray, newPassword: CharArray) {
         viewModelScope.launch(errorHandler) {
             val response = changePasswordUseCase.execute(oldPassword, newPassword)
-            mutableResponseLiveData.postValue(response)
+            emitResponse(response)
         }
     }
 
@@ -437,7 +437,7 @@ class CredentialViewModel @Inject constructor(
     private fun setPassword(password: CharArray) {
         viewModelScope.launch(errorHandler) {
             val response = setPasswordUseCase.execute(password)
-            mutableResponseLiveData.postValue(response)
+            emitResponse(response)
         }
     }
 
@@ -449,7 +449,7 @@ class CredentialViewModel @Inject constructor(
     private fun verifyPassword(password: CharArray) {
         viewModelScope.launch(errorHandler) {
             val response = verifyPasswordUseCase.execute(password)
-            mutableResponseLiveData.postValue(response)
+            emitResponse(response)
         }
     }
     //endregion
